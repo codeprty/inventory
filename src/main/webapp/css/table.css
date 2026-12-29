@@ -1,0 +1,134 @@
+/* Search bar and data table used by the item list and user list */
+#search-form {
+	margin-bottom: 20px;
+	text-align: center;
+}
+
+#search-bar {
+	width: 300px;
+	margin-right: 10px;
+	padding: 8px;
+	border: 2px solid #ddd;
+	border-radius: 5px;
+	font-size: 14px;
+}
+
+#search-form button {
+	margin: 0 5px;
+	padding: 8px 15px;
+	border: none;
+	border-radius: 5px;
+	background-color: rgba(12, 73, 135, 0.8);
+	color: white;
+	font-size: 14px;
+	cursor: pointer;
+}
+
+#search-form button:hover {
+	background-color: rgb(12, 73, 135);
+}
+
+#list-container {
+	max-width: 800px;
+	margin: 0 auto;
+	padding: 15px;
+	overflow-x: auto;
+	border-radius: 5px;
+	background-color: rgba(12, 73, 135, 0.6);
+	color: white;
+	text-align: center;
+}
+
+table {
+	width: 100%;
+	border-collapse: collapse;
+	table-layout: fixed;
+	font-size: 16px;
+}
+
+table th,
+table td {
+	border: 1px solid #ddd;
+	text-align: left;
+	vertical-align: top;
+	white-space: normal;
+	word-wrap: break-word;
+}
+
+table th {
+	background-color: rgba(12, 73, 135, 0.8);
+	font-weight: 400;
+}
+
+table tbody tr:hover {
+	background-color: rgba(12, 73, 135, 0.3);
+	cursor: pointer;
+}
+
+/* Edit and Delete buttons */
+.action-btn {
+	display: inline-block;
+	margin: 0 5px;
+	padding: 5px 10px;
+	border-radius: 5px;
+	color: white;
+	font-family: Roboto, sans-serif;
+	font-size: 14px;
+	text-align: center;
+	text-decoration: none;
+	white-space: nowrap;
+}
+
+.action-btn:hover {
+	opacity: 0.9;
+	transform: translateY(-2px);
+}
+
+.edit-btn {
+	background-color: rgb(76, 194, 111);
+}
+
+.delete-btn {
+	background-color: rgb(194, 76, 76);
+}
+
+@media (max-width: 1024px) {
+	#list-container {
+		max-width: 100%;
+		padding: 10px;
+	}
+
+	table th,
+	table td {
+		font-size: 14px;
+	}
+
+	#search-bar {
+		width: 100%;
+	}
+}
+
+/* Phones: stack the search controls and let the table scroll sideways */
+@media (max-width: 768px) {
+	#search-form {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	#search-bar {
+		width: 80%;
+		margin-bottom: 10px;
+	}
+
+	table {
+		display: block;
+		overflow-x: auto;
+		white-space: nowrap;
+	}
+
+	table th,
+	table td {
+		font-size: 12px;
+	}
+}

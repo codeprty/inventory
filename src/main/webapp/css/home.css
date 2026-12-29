@@ -1,36 +1,18 @@
-@charset "UTF-8";
-
-@import
-	url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400&display=swap')
-	;
-
-body {
-	width: 100%;
-	height: 100vh;
-	margin: 0;
-	font-family: 'Roboto', sans-serif;
-	background-color: #f2f2e6;
-	overflow-x: auto;
-	overflow-y: auto;
-	display: flex;
-	flex-direction: column;
-	justify-content: space-between;
-}
-
+/* Home page welcome text */
 .container {
-	padding: 20px;
+	box-sizing: border-box;
 	width: 100%;
 	max-width: 900px;
 	margin: 0 auto;
+	padding: 20px;
 	overflow-y: auto;
-	box-sizing: border-box;
 }
 
 h1 {
-	font-size: 36px;
-	color: rgba(12, 73, 135, 0.8);
-	text-align: center;
 	margin-bottom: 20px;
+	font-size: 36px;
+	text-align: center;
+	color: rgba(12, 73, 135, 0.8);
 }
 
 p {
@@ -40,60 +22,45 @@ p {
 }
 
 ul {
-	list-style: none;
-	padding: 0;
 	margin: 0;
+	padding: 0;
+	list-style: none;
 }
 
 ul li {
+	margin-bottom: 10px;
 	font-size: 18px;
 	text-align: center;
-	margin-bottom: 10px;
 }
 
-body .footer {
-	font-size: 10px;
-	transform: none;
-	text-align: center;
-	margin-top: auto;
-	margin-bottom: 3px;
-}
-
-body .footer p {
-	margin: 0;
-	font-size: 10px;
-	color: #333;
-}
-
-@media ( max-width : 1024px) {
+@media (max-width: 1024px) {
 	.container {
-		margin-left: 0;
-		padding: 15px;
 		max-width: 100%;
+		padding: 15px;
 	}
+
 	h1 {
 		font-size: 28px;
 	}
-	p, ul li {
+
+	p,
+	ul li {
 		font-size: 16px;
 	}
 }
 
-@media ( max-width : 768px) {
-	body {
-		margin-left: 0;
-		padding: 0;
-	}
+@media (max-width: 768px) {
 	.container {
-		margin-left: 0;
-		padding: 10px;
-		max-width: 100%;
 		margin-top: 60px;
+		padding: 10px;
 	}
+
 	h1 {
 		font-size: 24px;
 	}
-	p, ul li {
+
+	p,
+	ul li {
 		font-size: 14px;
 	}
 }

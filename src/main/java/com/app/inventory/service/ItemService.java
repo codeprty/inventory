@@ -2,49 +2,45 @@ package com.app.inventory.service;
 
 import com.app.inventory.model.Item;
 import com.app.inventory.repository.ItemRepository;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
-
 import java.util.List;
 import java.util.Optional;
+import org.springframework.stereotype.Service;
 
+/** Business logic for items. Sits between the controller and the repository. */
 @Service
 public class ItemService {
 
-	@Autowired
-	private ItemRepository itemRepository;
+	private final ItemRepository itemRepository;
 
-	// Get all items
+	public ItemService(ItemRepository itemRepository) {
+		this.itemRepository = itemRepository;
+	}
+
 	public List<Item> getAllItems() {
 		return itemRepository.findAll();
 	}
 
-	// Get an item by ID
+	public List<Item> getItemsByName(String name) {
+		return itemRepository.findByNameContainingIgnoreCase(name);
+	}
+
 	public Optional<Item> getItemById(Long id) {
 		return itemRepository.findById(id);
 	}
 
-	// Add an item
-	public Item addItem(Item item) {
-		return itemRepository.save(item);
+	public void addItem(Item item) {
+		itemRepository.save(item);
 	}
 
-	// Update an item
-	public Item updateItem(Long id, Item item) {
+	public void updateItem(Long id, Item item) {
+		// save() would insert a new row for an unknown ID, so check that it exists first
 		if (itemRepository.existsById(id)) {
 			item.setId(id);
-			return itemRepository.save(item);
+			itemRepository.save(item);
 		}
-		return null; // Return null if the item doesn't exist
 	}
 
-	// Delete an item
 	public void deleteItem(Long id) {
 		itemRepository.deleteById(id);
-	}
-
-	// Get items by name (for search functionality)
-	public List<Item> getItemsByName(String name) {
-		return itemRepository.findByNameContainingIgnoreCase(name); // Custom method to search by name
 	}
 }

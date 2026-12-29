@@ -1,0 +1,45 @@
+/* Login and register pages */
+#form button {
+	background-color: rgba(12, 73, 135, 0.8);
+}
+
+#form button:hover {
+	background-color: rgb(12, 73, 135);
+}
+
+.alert {
+	display: block;
+	width: fit-content;
+	margin: 0 auto;
+	text-align: center;
+}
+
+.alert .error {
+	display: inline-block;
+}
+
+.alert-success {
+	padding: 4px;
+	border-radius: 5px;
+	background-color: rgba(76, 175, 80, 0.8);
+	color: white;
+	font-size: 12px;
+	font-weight: bold;
+}
+
+#register-prompt {
+	display: flex;
+	justify-content: center;
+	margin-top: 20px;
+}
+
+#register-prompt a {
+	color: #007bff;
+	font-size: 16px;
+	text-decoration: none;
+}
+
+#register-prompt a:hover {
+	color: #0056b3;
+	text-decoration: underline;
+}

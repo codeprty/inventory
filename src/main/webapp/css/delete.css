@@ -1,8 +1,5 @@
-@charset "UTF-8";
-
-@import
-	url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400&display=swap')
-	;
+/* Delete confirmation page (items and users) */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap');
 
 /* Basic Reset */
 * {

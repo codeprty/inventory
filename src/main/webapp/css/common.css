@@ -1,0 +1,46 @@
+/* Base layout shared by every page except the delete confirmation */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@300;400&display=swap');
+
+/* Column layout so that the footer can be pushed to the bottom */
+body {
+	display: flex;
+	flex-direction: column;
+	height: 100vh;
+	margin: 0;
+	overflow: auto;
+	font-family: 'Roboto', sans-serif;
+	background-color: #f2f2e6;
+}
+
+#title {
+	margin-top: 20px;
+	margin-bottom: 15px;
+	font-size: 30px;
+	text-align: center;
+	color: rgba(12, 73, 135, 0.8);
+}
+
+body .footer {
+	margin-top: auto;
+	margin-bottom: 6px;
+	text-align: center;
+	font-size: 10px;
+}
+
+body .footer p {
+	margin: 0;
+	font-size: 10px;
+	color: #333;
+}
+
+@media (max-width: 1024px) {
+	#title {
+		font-size: 28px;
+	}
+}
+
+@media (max-width: 768px) {
+	#title {
+		font-size: 22px;
+	}
+}

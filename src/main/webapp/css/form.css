@@ -1,0 +1,87 @@
+/* The blue form box used by the login, register, item and user forms */
+#form {
+	width: 80%;
+	min-width: 300px;
+	max-width: 400px;
+	margin: 0 auto;
+	padding: 20px 30px;
+	border-radius: 5px;
+	background-color: rgba(12, 73, 135, 0.6);
+	box-shadow: 0 4px 10px rgba(0, 0, 0, 0.1);
+	color: white;
+}
+
+label {
+	display: block;
+	margin: 10px 0 5px;
+	font-size: 16px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="password"],
+select,
+textarea {
+	box-sizing: border-box;
+	width: 100%;
+	margin-bottom: 15px;
+	padding: 10px;
+	border: 1px solid #ccc;
+	border-radius: 5px;
+	font-family: Roboto, sans-serif;
+	font-size: 16px;
+}
+
+/* Main action button */
+#form button {
+	display: block;
+	width: 100%;
+	height: 40px;
+	margin: 20px auto 0;
+	border: none;
+	border-radius: 5px;
+	box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+	color: white;
+	font-family: Roboto, sans-serif;
+	font-size: 16px;
+	cursor: pointer;
+	transition: background-color 0.3s ease-in-out, transform 0.2s ease-in-out;
+}
+
+#form button:hover {
+	transform: translateY(-2px);
+}
+
+/* Validation messages */
+form .error {
+	padding: 4px;
+	border-radius: 5px;
+	background-color: rgba(255, 0, 0, 0.8);
+	color: white;
+	font-size: 12px;
+	font-weight: bold;
+}
+
+@media (max-width: 1024px) {
+	#form {
+		width: 90%;
+		padding: 15px 20px;
+	}
+
+	input[type="text"],
+	input[type="number"],
+	input[type="password"],
+	textarea {
+		font-size: 14px;
+	}
+
+	#form button {
+		font-size: 14px;
+	}
+}
+
+@media (max-width: 768px) {
+	#form {
+		padding: 10px 15px;
+	}
+}

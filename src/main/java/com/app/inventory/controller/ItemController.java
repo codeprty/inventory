@@ -3,109 +3,103 @@ package com.app.inventory.controller;
 import com.app.inventory.model.Item;
 import com.app.inventory.service.ItemService;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
+import java.util.List;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.PathVariable;
 
-import java.util.List;
-
+/**
+ * Handles the home page and all item pages (list, search, add, edit, delete).
+ * Each method returns either a JSP view name or a "redirect:" instruction.
+ */
 @Controller
 public class ItemController {
 
-	@Autowired
-	private ItemService itemService;
+	private final ItemService itemService;
 
-	// Home page
+	// Constructor injection: Spring passes in the service when creating the controller
+	public ItemController(ItemService itemService) {
+		this.itemService = itemService;
+	}
+
 	@GetMapping("/home")
-	public String home(Model model) {
+	public String home() {
 		return "home";
 	}
 
-	// Show list of items, with search functionality
+	// ----- List and search -----
+
+	// The search form sends action=clear when the user presses "Clear"
 	@GetMapping("/items")
-	public String getItems(@RequestParam(value = "search", required = false) String search,
-			@RequestParam(value = "action", required = false, defaultValue = "search") String action, Model model) {
+	public String listItems(@RequestParam(required = false) String search,
+			@RequestParam(required = false, defaultValue = "search") String action,
+			Model model) {
+		boolean isSearchActive = !"clear".equals(action) && search != null && !search.isBlank();
 
-		List<Item> items;
-
-		if ("clear".equals(action)) {
-			// Reset search and show all items
-			items = itemService.getAllItems();
-			model.addAttribute("search", ""); // Clear search box
-			model.addAttribute("isSearchActive", false); // Revert to "Search" button
-		} else if (search != null && !search.trim().isEmpty()) {
-			// Perform search
-			items = itemService.getItemsByName(search);
-			model.addAttribute("search", search); // Retain search term
-			model.addAttribute("isSearchActive", true); // Display "Clear" button
-		} else {
-			// Default state: show all items
-			items = itemService.getAllItems();
-			model.addAttribute("search", ""); // Clear search box
-			model.addAttribute("isSearchActive", false); // Revert to "Search" button
-		}
+		List<Item> items = isSearchActive
+				? itemService.getItemsByName(search)
+				: itemService.getAllItems();
 
 		model.addAttribute("items", items);
-		return "list"; // Return the JSP view
+		model.addAttribute("search", isSearchActive ? search : "");
+		model.addAttribute("isSearchActive", isSearchActive);
+		return "list";
 	}
 
-	// Show form to add a new item
+	// ----- Add -----
+
 	@GetMapping("/items/add")
-	public String showAddItemForm(Model model) {
-		model.addAttribute("item", new Item()); // Provide an empty Item object for the form
-		return "add"; // Ensure there's an add.jsp to display the form
+	public String showAddForm(Model model) {
+		model.addAttribute("item", new Item()); // empty object for the form to fill in
+		return "item-form";
 	}
 
-	// Add new item with validation
+	// @Valid checks the rules declared in Item; failures are collected in BindingResult
 	@PostMapping("/items/add")
-	public String addItem(@Valid Item item, BindingResult bindingResult, Model model) {
+	public String addItem(@Valid Item item, BindingResult bindingResult) {
 		if (bindingResult.hasErrors()) {
-			// If validation errors exist, return to the "add" page with errors
-			return "add"; // You may need to return the same "add.jsp" form with validation error messages
+			return "item-form"; // redisplay the form with the error messages
 		}
-		itemService.addItem(item); // Add the item to the database
-		return "redirect:/items"; // Redirect to items list page after adding
+		itemService.addItem(item);
+		return "redirect:/items"; // redirecting stops a page refresh from resubmitting
 	}
 
-	// Show form to edit an existing item
+	// ----- Edit -----
+
 	@GetMapping("/items/edit/{id}")
-	public String showEditItemForm(@PathVariable Long id, Model model) {
-		Item item = itemService.getItemById(id).orElse(null); // Fetch the item by id
-		model.addAttribute("item", item); // Add the item to the model
-		return "edit"; // edit.jsp to edit item
+	public String showEditForm(@PathVariable Long id, Model model) {
+		model.addAttribute("item", itemService.getItemById(id).orElse(null));
+		return "item-form";
 	}
 
-	// Handle updating an existing item
 	@PostMapping("/items/edit/{id}")
 	public String editItem(@PathVariable Long id, @Valid Item item, BindingResult bindingResult) {
 		if (bindingResult.hasErrors()) {
-			// If validation errors exist, return to the "edit" page with errors
-			return "edit"; // This would need an edit.jsp to handle errors
+			return "item-form";
 		}
-		itemService.updateItem(id, item); // Update item
-		return "redirect:/items"; // Redirect to list page after updating
+		itemService.updateItem(id, item);
+		return "redirect:/items";
 	}
 
-	// GET request to show confirmation page
+	// ----- Delete (confirmation page first, then the actual delete) -----
+
 	@GetMapping("/items/confirmDelete/{id}")
 	public String confirmDelete(@PathVariable Long id, Model model) {
-		Item item = itemService.getItemById(id).orElse(null); // Fetch the item by id
+		Item item = itemService.getItemById(id).orElse(null);
 		if (item == null) {
-			return "redirect:/items"; // Redirect if item is not found
+			return "redirect:/items";
 		}
-		model.addAttribute("item", item); // Add item to the model for confirmation page
-		return "delete"; // Return confirmation page (delete.jsp)
+		model.addAttribute("item", item);
+		return "delete";
 	}
 
-	// POST request to actually delete the item
 	@PostMapping("/items/delete/{id}")
 	public String deleteItem(@PathVariable Long id) {
-		itemService.deleteItem(id); // Delete the item by id
-		return "redirect:/items"; // Redirect to items list after deletion
+		itemService.deleteItem(id);
+		return "redirect:/items";
 	}
 }

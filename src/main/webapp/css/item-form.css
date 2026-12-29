@@ -1,0 +1,13 @@
+/* Add / edit item form */
+textarea {
+	height: 70px;
+	resize: none;
+}
+
+#submit {
+	background-color: rgb(76, 194, 111);
+}
+
+#submit:hover {
+	background-color: rgb(60, 164, 90);
+}

@@ -6,46 +6,36 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500&display=swap" rel="stylesheet">
-    <link rel="stylesheet" type="text/css" href="${pageContext.request.contextPath}/css/delete.css">
-    <title>Confirm Deletion</title>
+    <title>Confirm Deletion - Inventory Management</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/delete.css">
 </head>
 <body>
+    <%-- Shared by items and users: work out the text and links first --%>
+    <c:set var="contextPath" value="${pageContext.request.contextPath}" />
+    <c:choose>
+        <c:when test="${not empty item}">
+            <c:set var="type" value="item" />
+            <c:set var="name" value="${item.name}" />
+            <c:set var="deleteUrl" value="${contextPath}/items/delete/${item.id}" />
+            <c:set var="cancelUrl" value="${contextPath}/items" />
+        </c:when>
+        <c:otherwise>
+            <c:set var="type" value="user" />
+            <c:set var="name" value="${user.username}" />
+            <c:set var="deleteUrl" value="${contextPath}/maintenance/delete/${user.id}" />
+            <c:set var="cancelUrl" value="${contextPath}/maintenance" />
+        </c:otherwise>
+    </c:choose>
+
     <div id="confirmation-container">
         <h1>Confirm Deletion</h1>
-        
-        <!-- Display name based on the context (item or user) -->
-        <c:choose>
-            <c:when test="${not empty item}">
-                <p>Are you sure you want to delete the item: <strong>${item.name}</strong>?</p>
-            </c:when>
-            <c:otherwise>
-                <p>Are you sure you want to delete the user: <strong>${user.username}</strong>?</p>
-            </c:otherwise>
-        </c:choose>
+        <p>Are you sure you want to delete the ${type}: <strong>${name}</strong>?</p>
 
-        <!-- Confirm Deletion Form -->
-        <form method="post" 
-              action="<c:choose>
-                        <c:when test='${not empty item}'>
-                            ${pageContext.request.contextPath}/items/delete/${item.id}
-                        </c:when>
-                        <c:otherwise>
-                            ${pageContext.request.contextPath}/maintenance/delete/${user.id}
-                        </c:otherwise>
-                    </c:choose>">
+        <%-- Deleting uses POST, so that simply visiting a link can never delete anything --%>
+        <form method="post" action="${deleteUrl}">
             <div class="action-buttons">
                 <button type="submit" id="confirm-delete-btn">Yes, Delete</button>
-                <!-- Cancel Button redirects back to the appropriate list page -->
-                <a href="<c:choose>
-                            <c:when test='${not empty item}'>
-                                ${pageContext.request.contextPath}/items
-                            </c:when>
-                            <c:otherwise>
-                                ${pageContext.request.contextPath}/maintenance
-                            </c:otherwise>
-                          </c:choose>" 
-                   id="cancel-btn">No, Cancel</a>
+                <a href="${cancelUrl}" id="cancel-btn">No, Cancel</a>
             </div>
         </form>
     </div>

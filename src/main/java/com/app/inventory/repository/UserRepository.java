@@ -1,25 +1,17 @@
 package com.app.inventory.repository;
 
 import com.app.inventory.model.User;
-import org.springframework.data.jpa.repository.JpaRepository;
-import org.springframework.stereotype.Repository;
-
 import java.util.List;
 import java.util.Optional;
+import org.springframework.data.jpa.repository.JpaRepository;
 
-// Repository interface that extends JpaRepository for CRUD operations
-@Repository
+/** Database access for users. Spring Data builds each query from the method name. */
 public interface UserRepository extends JpaRepository<User, Long> {
 
-	// Check if a username already exists (Spring Data JPA provides this)
 	boolean existsByUsername(String username);
 
-	// Search for users by a partial username match
-	List<User> findByUsernameContaining(String search);
-
-	// Find a user by their username (Spring Data JPA provides this)
 	Optional<User> findByUsername(String username);
 
-	// Count the total number of users (Spring Data JPA provides this as well)
-	long count();
+	// Partial match, used by the search box on the maintenance page
+	List<User> findByUsernameContaining(String search);
 }

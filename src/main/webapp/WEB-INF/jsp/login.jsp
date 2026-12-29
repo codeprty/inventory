@@ -1,52 +1,45 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
-<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %> <!-- Added JSTL taglib declaration -->
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" type="text/css" href="/css/login.css"> <!-- Link to the login page stylesheet -->
-    <title>Login</title>
+    <title>Login - Inventory Management</title>
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/common.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/form.css">
+    <link rel="stylesheet" href="${pageContext.request.contextPath}/css/auth.css">
 </head>
 <body>
     <h1 id="title">Login</h1>
 
-    <!-- Spring form for user login -->
-    <form:form action="/login" method="post" modelAttribute="user" id="form">
-        
+    <form:form id="form" action="${pageContext.request.contextPath}/login" method="post" modelAttribute="user">
         <label for="username">Username</label>
-        <form:input type="text" path="username" id="username" placeholder="Type your username here" required="true"/>
-        <form:errors path="username" cssClass="error" /> <!-- Display errors for username -->
+        <form:input path="username" id="username" placeholder="Type your username here" required="true" />
 
         <label for="password">Password</label>
-        <form:input type="password" path="password" id="password" placeholder="Type your password here" required="true"/>
-        <form:errors path="password" cssClass="error" /> <!-- Display errors for password -->
+        <form:input type="password" path="password" id="password"
+                    placeholder="Type your password here" required="true" />
 
-        <!-- Success message -->
+        <%-- Success message passed on after registration --%>
         <c:if test="${not empty message}">
-            <div class="alert alert-success">
-                ${message} <!-- Display message passed from controller -->
-            </div>
+            <div class="alert alert-success">${message}</div>
         </c:if>
 
-        <!-- Global error message display -->
-        <div class="alert alert-error">
-            <form:errors path="*" cssClass="error" /> <!-- Display all validation errors -->
+        <%-- "Invalid username or password" error from the controller --%>
+        <div class="alert">
+            <form:errors path="*" cssClass="error" />
         </div>
 
-        <!-- Submit button to trigger login -->
-        <button type="submit" id="submit">Login</button>
+        <button type="submit">Login</button>
     </form:form>
 
-    <!-- Registration prompt for new users -->
     <div id="register-prompt">
-        <p>Don't have an account? <a href="/register">Register here</a></p>
+        <p>Don't have an account? <a href="${pageContext.request.contextPath}/register">Register here</a></p>
     </div>
 
-    <footer class="footer">
-        <p>&copy; 2024 Inventory Management System | Version 1.0</p>
-    </footer>
+    <%@ include file="/WEB-INF/jsp/footer.jsp" %>
 </body>
 </html>
