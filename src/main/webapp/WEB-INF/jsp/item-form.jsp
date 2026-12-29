@@ -29,20 +29,21 @@
     <%-- modelAttribute links the inputs to the fields of the Item object --%>
     <form:form id="form" action="${formAction}" method="post" modelAttribute="item">
         <label for="name">Name</label>
-        <form:input path="name" id="name" placeholder="Type item name here" required="true" />
+        <form:input path="name" id="name" maxlength="100" placeholder="Type item name here" required="true" />
         <form:errors path="name" cssClass="error" />
 
         <label for="description">Description</label>
         <form:textarea path="description" id="description" rows="3"
-                       placeholder="Type item description here" required="true" />
+                       placeholder="Type item description here" required="true" maxlength="255" />
+        <form:errors path="description" cssClass="error" />
 
         <label for="price">Price</label>
-        <form:input type="number" step="0.01" path="price" id="price"
+        <form:input type="number" step="0.01" min="0.01" path="price" id="price"
                     placeholder="Type item price here" required="true" />
         <form:errors path="price" cssClass="error" />
 
         <label for="quantity">Quantity</label>
-        <form:input type="number" path="quantity" id="quantity"
+        <form:input type="number" min="0" path="quantity" id="quantity"
                     placeholder="Type item quantity here" required="true" />
         <form:errors path="quantity" cssClass="error" />
 

@@ -16,10 +16,11 @@
     <%@ include file="/WEB-INF/jsp/sidebar.jsp" %>
 
     <h1 id="title">Item List</h1>
+    <%@ include file="/WEB-INF/jsp/messages.jsp" %>
 
     <%-- The same button searches, or clears the search that is currently shown --%>
     <form id="search-form" method="get" action="${pageContext.request.contextPath}/items">
-        <input type="text" id="search-bar" name="search" placeholder="Search by item name" value="${search}">
+        <input type="text" id="search-bar" name="search" placeholder="Search by item name" value="<c:out value='${search}' />">
         <input type="hidden" name="action" value="${isSearchActive ? 'clear' : 'search'}">
         <button type="submit">${isSearchActive ? 'Clear' : 'Search'}</button>
     </form>
@@ -40,8 +41,8 @@
                 <c:forEach var="item" items="${items}">
                     <tr>
                         <td>${item.id}</td>
-                        <td>${item.name}</td>
-                        <td>${item.description}</td>
+                        <td><c:out value="${item.name}" /></td>
+                        <td><c:out value="${item.description}" /></td>
                         <td>${item.price}</td>
                         <td>${item.quantity}</td>
                         <td>

@@ -5,6 +5,8 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import jakarta.validation.constraints.DecimalMin;
+import jakarta.validation.constraints.Digits;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -24,17 +26,20 @@ public class Item {
 	private Long id;
 
 	@NotBlank(message = "Name is required")
-	@Size(min = 3, message = "Name must be at least 3 characters.")
+	@Size(min = 3, max = 100, message = "Name must be 3 to 100 characters.")
 	private String name;
 
 	@NotNull(message = "Price is required.")
-	@Min(value = 1, message = "Price must be greater than 0.")
+	@DecimalMin(value = "0.01", message = "Price must be at least 0.01.")
+	@Digits(integer = 8, fraction = 2, message = "Price allows up to 8 digits and 2 decimal places.")
 	private BigDecimal price; // BigDecimal avoids rounding errors with money
 
+	@NotBlank(message = "Description is required.")
+	@Size(max = 255, message = "Description must be 255 characters or fewer.")
 	private String description;
 
 	@NotNull(message = "Quantity is required.")
-	@Min(value = 1, message = "Quantity must be greater than 0.")
+	@Min(value = 0, message = "Quantity cannot be negative.") // 0 means out of stock
 	private Integer quantity;
 
 	// Getters and setters

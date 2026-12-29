@@ -29,7 +29,7 @@
 
     <div id="confirmation-container">
         <h1>Confirm Deletion</h1>
-        <p>Are you sure you want to delete the ${type}: <strong>${name}</strong>?</p>
+        <p>Are you sure you want to delete the ${type}: <strong><c:out value="${name}" /></strong>?</p>
 
         <%-- Deleting uses POST, so that simply visiting a link can never delete anything --%>
         <form method="post" action="${deleteUrl}">

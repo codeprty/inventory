@@ -65,6 +65,23 @@ table tbody tr:hover {
 	cursor: pointer;
 }
 
+/* Success and error messages */
+.flash {
+	width: fit-content;
+	margin: 0 auto 15px;
+	padding: 8px 16px;
+	border-radius: 5px;
+	color: white;
+}
+
+.flash-success {
+	background-color: rgb(46, 125, 50);
+}
+
+.flash-error {
+	background-color: rgb(183, 28, 28);
+}
+
 /* Edit and Delete buttons */
 .action-btn {
 	display: inline-block;

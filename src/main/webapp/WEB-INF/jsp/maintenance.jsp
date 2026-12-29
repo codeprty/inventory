@@ -16,9 +16,10 @@
     <%@ include file="/WEB-INF/jsp/sidebar.jsp" %>
 
     <h1 id="title">User Account List</h1>
+    <%@ include file="/WEB-INF/jsp/messages.jsp" %>
 
     <form id="search-form" method="get" action="${pageContext.request.contextPath}/maintenance">
-        <input type="text" id="search-bar" name="search" placeholder="Search by username" value="${search}">
+        <input type="text" id="search-bar" name="search" placeholder="Search by username" value="<c:out value='${search}' />">
         <input type="hidden" name="action" value="${isSearchActive ? 'clear' : 'search'}">
         <button type="submit">${isSearchActive ? 'Clear' : 'Search'}</button>
     </form>
@@ -37,7 +38,7 @@
                 <c:forEach var="user" items="${users}">
                     <tr>
                         <td>${user.id}</td>
-                        <td>${user.username}</td>
+                        <td><c:out value="${user.username}" /></td>
                         <td>${user.role}</td>
                         <td>
                             <a href="${pageContext.request.contextPath}/maintenance/edit/${user.id}"

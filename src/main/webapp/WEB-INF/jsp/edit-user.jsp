@@ -1,5 +1,6 @@
 <%@ page language="java" contentType="text/html; charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="form" uri="http://www.springframework.org/tags/form" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <!DOCTYPE html>
 <html lang="en">
@@ -19,12 +20,13 @@
 
     <form:form id="form" action="${pageContext.request.contextPath}/maintenance/edit/${user.id}"
                method="post" modelAttribute="user">
+        <%-- Shown for reference only: it has no "name", so it is not submitted --%>
         <label for="username">Username</label>
-        <form:input path="username" id="username" cssClass="readonly-input" readonly="true" />
+        <input type="text" id="username" class="readonly-input" value="<c:out value='${user.username}' />" readonly>
 
+        <%-- Never put the stored password hash in the page --%>
         <label for="password">Password</label>
-        <form:input type="password" path="password" id="password" placeholder="Temporary password"
-                    cssClass="readonly-input" readonly="true" />
+        <input type="password" id="password" class="readonly-input" placeholder="Unchanged" readonly>
         <%-- Filled in by the script below. Stays empty if the password is not being reset --%>
         <input type="hidden" name="temporaryPassword" id="temporaryPassword">
 

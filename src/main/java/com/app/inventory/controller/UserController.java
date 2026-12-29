@@ -12,15 +12,16 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /** Handles registration, login, logout and the user maintenance pages. */
 @Controller
 public class UserController {
 
-	// At least 8 characters with an uppercase letter, a lowercase letter, a digit and a symbol
+	// 8 to 64 characters with an uppercase letter, a lowercase letter, a digit and a symbol
 	private static final String PASSWORD_PATTERN =
-			"^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,}$";
+			"^(?=.*[A-Z])(?=.*[a-z])(?=.*\\d)(?=.*[@$!%*?&])[A-Za-z\\d@$!%*?&]{8,64}$";
 
 	private final UserService userService;
 
@@ -40,14 +41,15 @@ public class UserController {
 	public String registerUser(@ModelAttribute("user") User user, BindingResult result,
 			RedirectAttributes redirectAttributes) {
 		String username = user.getUsername();
-		if (username == null || username.length() < 3 || username.contains(" ")) {
+		if (username == null || username.length() < 3 || username.length() > 50
+				|| username.contains(" ")) {
 			result.rejectValue("username", "error.username",
-					"Username must be at least 3 characters and cannot contain spaces!");
+					"Username must be 3 to 50 characters and cannot contain spaces!");
 		}
 
 		if (user.getPassword() == null || !user.getPassword().matches(PASSWORD_PATTERN)) {
 			result.rejectValue("password", "error.password",
-					"Password must be at least 8 characters long and include a mix of uppercase, "
+					"Password must be 8 to 64 characters long and include a mix of uppercase, "
 							+ "lowercase, numbers, and symbols.");
 		}
 
@@ -86,7 +88,10 @@ public class UserController {
 			return "login";
 		}
 
-		// The sidebar uses the role to decide whether to show the Maintenance link
+		// Remember who is logged in. A new session ID protects against session fixation
+		request.getSession();
+		request.changeSessionId();
+		request.getSession().setAttribute("userId", loggedInUser.getId());
 		request.getSession().setAttribute("role", loggedInUser.getRole());
 		return "redirect:/home";
 	}
@@ -126,20 +131,23 @@ public class UserController {
 	}
 
 	@PostMapping("/maintenance/edit/{id}")
-	public String updateUser(@PathVariable Long id, @ModelAttribute User user,
+	public String updateUser(@PathVariable Long id, @RequestParam String role,
 			@RequestParam(required = false) String temporaryPassword,
+			@SessionAttribute("userId") Long currentUserId,
 			RedirectAttributes redirectAttributes) {
-		User existingUser = userService.getUserById(id).orElse(null);
-		if (existingUser == null) {
+		User user = userService.getUserById(id).orElse(null);
+		if (user == null) {
 			redirectAttributes.addFlashAttribute("error", "User not found.");
-			return "redirect:/maintenance";
+		} else if (!role.equals("admin") && !role.equals("user")) {
+			redirectAttributes.addFlashAttribute("error", "Unknown role.");
+		} else if (id.equals(currentUserId) && !role.equals(user.getRole())) {
+			// Guarantees that there is always at least one admin
+			redirectAttributes.addFlashAttribute("error", "You cannot change your own role.");
+		} else {
+			user.setRole(role); // the username is never changed, so it stays unique
+			userService.updateUser(user, temporaryPassword);
+			redirectAttributes.addFlashAttribute("message", "User updated successfully.");
 		}
-
-		existingUser.setUsername(user.getUsername());
-		existingUser.setRole(user.getRole());
-		userService.updateUser(existingUser, temporaryPassword);
-
-		redirectAttributes.addFlashAttribute("message", "User updated successfully.");
 		return "redirect:/maintenance";
 	}
 
@@ -154,8 +162,14 @@ public class UserController {
 	}
 
 	@PostMapping("/maintenance/delete/{id}")
-	public String deleteUser(@PathVariable Long id) {
-		userService.deleteUser(id);
+	public String deleteUser(@PathVariable Long id, @SessionAttribute("userId") Long currentUserId,
+			RedirectAttributes redirectAttributes) {
+		if (id.equals(currentUserId)) {
+			redirectAttributes.addFlashAttribute("error", "You cannot delete your own account.");
+		} else {
+			userService.deleteUser(id);
+			redirectAttributes.addFlashAttribute("message", "User deleted.");
+		}
 		return "redirect:/maintenance";
 	}
 }

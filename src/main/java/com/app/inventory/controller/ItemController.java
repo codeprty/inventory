@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
  * Handles the home page and all item pages (list, search, add, edit, delete).
@@ -60,46 +61,67 @@ public class ItemController {
 
 	// @Valid checks the rules declared in Item; failures are collected in BindingResult
 	@PostMapping("/items/add")
-	public String addItem(@Valid Item item, BindingResult bindingResult) {
+	public String addItem(@Valid Item item, BindingResult bindingResult,
+			RedirectAttributes redirectAttributes) {
 		if (bindingResult.hasErrors()) {
 			return "item-form"; // redisplay the form with the error messages
 		}
+		item.setId(null); // a new item never reuses an ID, even if one was sent with the request
 		itemService.addItem(item);
+		redirectAttributes.addFlashAttribute("message", "Item added.");
 		return "redirect:/items"; // redirecting stops a page refresh from resubmitting
 	}
 
 	// ----- Edit -----
 
 	@GetMapping("/items/edit/{id}")
-	public String showEditForm(@PathVariable Long id, Model model) {
-		model.addAttribute("item", itemService.getItemById(id).orElse(null));
+	public String showEditForm(@PathVariable Long id, Model model,
+			RedirectAttributes redirectAttributes) {
+		Item item = itemService.getItemById(id).orElse(null);
+		if (item == null) {
+			return itemNotFound(redirectAttributes);
+		}
+		model.addAttribute("item", item);
 		return "item-form";
 	}
 
 	@PostMapping("/items/edit/{id}")
-	public String editItem(@PathVariable Long id, @Valid Item item, BindingResult bindingResult) {
+	public String editItem(@PathVariable Long id, @Valid Item item, BindingResult bindingResult,
+			RedirectAttributes redirectAttributes) {
 		if (bindingResult.hasErrors()) {
 			return "item-form";
 		}
+		if (itemService.getItemById(id).isEmpty()) {
+			return itemNotFound(redirectAttributes);
+		}
 		itemService.updateItem(id, item);
+		redirectAttributes.addFlashAttribute("message", "Item updated.");
 		return "redirect:/items";
 	}
 
 	// ----- Delete (confirmation page first, then the actual delete) -----
 
 	@GetMapping("/items/confirmDelete/{id}")
-	public String confirmDelete(@PathVariable Long id, Model model) {
+	public String confirmDelete(@PathVariable Long id, Model model,
+			RedirectAttributes redirectAttributes) {
 		Item item = itemService.getItemById(id).orElse(null);
 		if (item == null) {
-			return "redirect:/items";
+			return itemNotFound(redirectAttributes);
 		}
 		model.addAttribute("item", item);
 		return "delete";
 	}
 
 	@PostMapping("/items/delete/{id}")
-	public String deleteItem(@PathVariable Long id) {
+	public String deleteItem(@PathVariable Long id, RedirectAttributes redirectAttributes) {
 		itemService.deleteItem(id);
+		redirectAttributes.addFlashAttribute("message", "Item deleted.");
+		return "redirect:/items";
+	}
+
+	// Used when a link points to an item that no longer exists
+	private String itemNotFound(RedirectAttributes redirectAttributes) {
+		redirectAttributes.addFlashAttribute("error", "Item not found.");
 		return "redirect:/items";
 	}
 }
